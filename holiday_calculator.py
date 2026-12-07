@@ -4,8 +4,8 @@ import argparse
 import calendar
 
 # from pprint import pprint
-import holidays
-from termcolor import colored
+import holidays  # pip install holidays
+from termcolor import colored, green, red
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -28,9 +28,11 @@ if __name__ == "__main__":
         if country == "Finland":
             h = holidays.Finland(years=years)
         elif country == "England/Wales":
-            h = holidays.England(years=years)
+            h = holidays.UnitedKingdom(subdiv="ENG", years=years)
+        elif country == "Scotland":
+            h = holidays.UnitedKingdom(subdiv="SCT", years=years)
         elif country == "Northern Ireland":
-            h = holidays.NorthernIreland(years=years)
+            h = holidays.UnitedKingdom(subdiv="NIR", years=years)
 
         print(f"{country}:")
 
@@ -50,9 +52,9 @@ if __name__ == "__main__":
                 )
 
         print(
-            colored(f"Weekday: {weekday_total}", "green"),
+            green(f"Weekday: {weekday_total}"),
             "\t",
-            colored(f"Weekend: {weekend_total}", "red"),
+            red(f"Weekend: {weekend_total}"),
             "\t",
             f"Total: {weekday_total + weekend_total}",
         )
