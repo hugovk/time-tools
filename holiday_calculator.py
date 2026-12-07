@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import calendar
+import datetime as dt
 
 # from pprint import pprint
 import holidays  # pip install holidays
@@ -12,7 +13,13 @@ if __name__ == "__main__":
         description="Calculate public holidays for different countries",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
-    parser.add_argument("-s", "--start", type=int, default=2022, help="Start year")
+    parser.add_argument(
+        "-s",
+        "--start",
+        type=int,
+        default=dt.datetime.now().astimezone().year,
+        help="Start year",
+    )
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="Print all holidays"
     )
