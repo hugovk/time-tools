@@ -12,6 +12,7 @@ from timesheet import (
     format_hhmm,
     get_day_suffix,
     month_range,
+    pdf_labels,
     round_minutes,
     split_by_period,
     task_key,
@@ -153,6 +154,37 @@ class TestMonthRange:
     )
     def test_other_filenames(self, filename: str) -> None:
         assert month_range(Path(filename)) is None
+
+
+class TestPdfLabels:
+    @pytest.mark.parametrize(
+        "period",
+        [
+            month_range(Path("toggl-2024-02.csv")),
+            (dt.date(2024, 2, 5), dt.date(2024, 2, 20)),
+        ],
+    )
+    def test_report_month(self, period: tuple[dt.date, dt.date]) -> None:
+        assert pdf_labels(period, dt.date(2026, 1, 10)) == (
+            "2024-02-STF-timesheet.pdf",
+            "February 2024 Timesheet",
+        )
+
+    @pytest.mark.parametrize(
+        "period",
+        [
+            None,
+            (dt.date(2025, 11, 30), dt.date(2025, 12, 1)),
+            (dt.date(2024, 2, 1), dt.date(2025, 2, 1)),
+        ],
+    )
+    def test_default_to_last_month(
+        self, period: tuple[dt.date, dt.date] | None
+    ) -> None:
+        assert pdf_labels(period, dt.date(2026, 1, 10)) == (
+            "2025-12-STF-timesheet.pdf",
+            "December 2025 Timesheet",
+        )
 
 
 class TestTaskKey:

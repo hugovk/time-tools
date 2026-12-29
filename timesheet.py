@@ -226,9 +226,21 @@ def make_weekly_table(
     return weekly_table
 
 
+def pdf_labels(
+    period: tuple[dt.date, dt.date] | None, today: dt.date
+) -> tuple[str, str]:
+    """Filename and title for a single-month report, defaulting to last month."""
+    month = today.replace(day=1) - dt.timedelta(days=1)
+    if period:
+        first, last = period
+        if first.year == last.year and first.month == last.month:
+            month = first
+    return f"{month:%Y-%m}-STF-timesheet.pdf", f"{month:%B %Y} Timesheet"
+
+
 def create_pdf(
     table: PrettyTable,
-    filename: str,
+    filename: str | None,
     name: str,
     key: dict[str, str],
     linkify_github_refs: bool = False,
@@ -250,13 +262,12 @@ def create_pdf(
         TableStyle,
     )
 
+    current_date = dt.datetime.now().astimezone()
+    default_filename, title = pdf_labels(period, current_date.date())
+    if filename is None:
+        filename = default_filename
     pdf = SimpleDocTemplate(filename, pagesize=landscape(A4))
     elements = []
-
-    # Calculate the last month
-    current_date = dt.datetime.now().astimezone()
-    last_month = current_date.replace(day=1) - dt.timedelta(days=1)
-    last_month_name = last_month.strftime("%B %Y")
 
     # Add title
     styles = getSampleStyleSheet()
@@ -271,7 +282,7 @@ def create_pdf(
         fontName="Helvetica",
     )
 
-    elements.append(Paragraph(f"{last_month_name} Timesheet", title_style_26pt))
+    elements.append(Paragraph(title, title_style_26pt))
     elements.append(Spacer(1, 6))
     formatted_date = (
         f"{current_date.day}{get_day_suffix(current_date.day)} "
@@ -594,13 +605,9 @@ def main() -> None:
             print(make_key_table(key).get_html_string())
         print(table.get_html_string())
     elif args.pdf:
-        # save as yyyy-mm-STF-timesheet.pdf where yyyy-mm is the last month
-        today = dt.datetime.now().astimezone()
-        last_month = today.replace(day=1) - dt.timedelta(days=1)
-        filename = f"{last_month.strftime('%Y-%m')}-STF-timesheet.pdf"
         create_pdf(
             table,
-            filename,
+            None,
             args.name,
             key,
             args.linkify_github_refs,
